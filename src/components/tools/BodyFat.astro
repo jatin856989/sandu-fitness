@@ -1,0 +1,29 @@
+---
+import Num from './Num.astro'; import Sex from './Sex.astro';
+---
+<form id="fat">
+  <div class="two">
+    <Sex id="bf-sex" />
+    <Num id="bf-cm" label="Height, cm" min={130} max={220} value={170} keep="cm" />
+    <Num id="bf-neck" label="Neck, cm" min={20} max={70} step={0.5} value={37} keep="neck" />
+    <Num id="bf-waist" label="Waist, cm" min={45} max={200} step={0.5} value={84} keep="waist" />
+    <div id="bf-hipbox" hidden><Num id="bf-hip" label="Hips, cm" min={60} max={200} step={0.5} value={96} keep="hip" /></div>
+  </div>
+  <div aria-live="polite"><p class="figure display"><span id="bf-out"></span></p><p id="bf-say"></p></div>
+</form>
+<script>
+  import { num, put, run, share } from '../../scripts/tool';
+  run('fat', () => {
+    const man = num('bf-sex') === 1;
+    document.getElementById('bf-hipbox')!.hidden = man;
+    const h = Math.log10(num('bf-cm')), neck = num('bf-neck'), waist = num('bf-waist');
+    const girth = man ? waist - neck : waist + num('bf-hip') - neck;
+    const fat = man ? 495 / (1.0324 - 0.19077 * Math.log10(girth) + 0.15456 * h) - 450 : 495 / (1.29579 - 0.35004 * Math.log10(girth) + 0.221 * h) - 450;
+    if (!(girth > 0) || !(fat >= 2 && fat <= 65)) { put('bf-out', '–'); put('bf-say', 'Those numbers do not fit together. Check that every measurement is in centimetres.'); return share(null); }
+    const [a, b, c] = man ? [6, 18, 25] : [14, 25, 32];
+    const v = Math.round(fat);
+    put('bf-out', `${v}%`);
+    put('bf-say', v < a ? 'Below the usual healthy level. Measure again, and speak to a doctor if it is right.' : v < b ? 'Lean. This is typical of people who train regularly.' : v < c ? 'Average range. Lifting and enough protein will bring it down steadily.' : 'Above the average range. Start with three gym days and a small calorie gap.');
+    share(`My body fat is about ${v}%.`);
+  });
+</script>

@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found | Sandhu Fitness Center" description="This page is not here." tone="red" noindex>
+  <section data-tone="red"><h1>No lift.</h1><p class="lead">There is no page at this address. Strip the bar and go again.</p>
+    <div class="actions"><a class="btn" href="/">Go to the home page</a><a class="btn line" href="/programs/">See the programs</a></div></section>
+</Base>
+<style>
+  section { min-height: 90svh; padding: 9rem var(--gutter) 4rem; display: grid; align-content: center; gap: 1.6rem; }
+  h1 { font-size: clamp(4rem, 17vw, 18rem); font-weight: 900; font-stretch: 125%; line-height: 0.85; }
+</style>

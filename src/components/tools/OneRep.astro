@@ -1,0 +1,24 @@
+---
+import Num from './Num.astro';
+---
+<form id="orm">
+  <div class="two"><Num id="o-kg" label="Weight lifted, kg" min={1} max={500} step={0.5} value={60} /><Num id="o-reps" label="Reps" min={1} max={10} value={5} /></div>
+  <div aria-live="polite"><p class="figure display"><span id="o-out"></span></p><p id="o-say"></p></div>
+  <dl id="o-list"></dl>
+</form>
+<style>
+  dl { margin-top: 1.4rem; }
+  dl :global(div) { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 2px solid var(--line); }
+  dl :global(dd) { font-weight: 750; }
+</style>
+<script>
+  import { num, put, run, share } from '../../scripts/tool';
+  const sets: [string, number][] = [['Heavy, 2 to 4 reps', 0.9], ['Strength, 5 to 6 reps', 0.83], ['Size, 8 to 12 reps', 0.72], ['Warm-up', 0.5]];
+  run('orm', () => {
+    const kg = num('o-kg'), reps = num('o-reps'), max = reps === 1 ? kg : kg * (1 + reps / 30), ok = !Number.isNaN(max);
+    put('o-out', ok ? `${Math.round(max)} kg` : '–');
+    put('o-say', ok ? 'is your estimated max for one rep.' : 'Enter a weight, and reps from 1 to 10.');
+    document.getElementById('o-list')!.innerHTML = sets.map(([l, f]) => `<div><dt>${l}</dt><dd>${ok ? Math.round((max * f) / 2.5) * 2.5 : '–'} kg</dd></div>`).join('');
+    share(ok ? `My estimated one-rep max is ${Math.round(max)} kg.` : null);
+  });
+</script>

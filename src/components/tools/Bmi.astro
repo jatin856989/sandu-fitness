@@ -1,0 +1,44 @@
+---
+import Num from './Num.astro';
+// Dial from BMI 14 to 36, drawn like the face of a mandi scale.
+const at = (v: number, r: number) => { const a = Math.PI * (1 - (v - 14) / 22); return `${(200 + r * Math.cos(a)).toFixed(1)} ${(200 - r * Math.sin(a)).toFixed(1)}`; };
+const zone = (a: number, b: number) => `M${at(a, 180)}A180 180 0 0 1 ${at(b, 180)}L${at(b, 118)}A118 118 0 0 0 ${at(a, 118)}Z`;
+const zones: [number, number, string][] = [[14, 18.5, '#1238b0'], [18.5, 23, '#08703a'], [23, 25, '#f4b301'], [25, 36, '#c8171f']];
+---
+<form id="bmi">
+  <div class="two">
+    <Num id="b-cm" label="Height, cm" min={130} max={220} value={170} keep="cm" />
+    <Num id="b-kg" label="Weight, kg" min={30} max={250} step={0.1} value={65} keep="kg" />
+  </div>
+  <svg viewBox="-14 -20 428 246" aria-hidden="true">
+    {zones.map(([a, b, c]) => <path d={zone(a, b)} fill={c} stroke="#15130f" stroke-width="3" stroke-linejoin="round" />)}
+    {[18.5, 23, 25].map((v) => { const [x, y] = at(v, 200).split(' '); return <text x={x} y={y}>{v}</text>; })}
+    <g id="b-needle"><path d="M193 200L200 34L207 200Z" fill="#15130f" /></g><circle cx="200" cy="200" r="17" fill="#15130f" />
+  </svg>
+  <div aria-live="polite">
+    <p class="out"><b class="display" id="b-out"></b> <strong id="b-zone"></strong></p>
+    <p id="b-say"></p>
+  </div>
+</form>
+<style>
+  svg { width: min(100%, 27rem); margin: 1.6rem auto 0.6rem; }
+  text { font: 700 16px var(--body); text-anchor: middle; dominant-baseline: middle; fill: var(--ink); }
+  #b-needle { transform-origin: 200px 200px; transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .out { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem; }
+  .out strong { font-size: 1.5rem; }
+</style>
+<script>
+  import { num, put, run, share } from '../../scripts/tool';
+  run('bmi', () => {
+    const m = num('b-cm') / 100, kg = num('b-kg'), bmi = kg / (m * m);
+    const needle = document.getElementById('b-needle')!;
+    if (Number.isNaN(bmi)) { put('b-out', '–'); put('b-zone', ''); put('b-say', 'Enter your height in cm (130 to 220) and weight in kg.'); needle.style.transform = 'rotate(-90deg)'; return share(null); }
+    const v = Math.round(bmi * 10) / 10;
+    const lo = Math.ceil(18.5 * m * m), hi = Math.floor(22.9 * m * m);
+    const zone = v < 18.5 ? 'Underweight' : v < 23 ? 'Healthy range' : v < 25 ? 'Overweight' : 'Obese range';
+    needle.style.transform = `rotate(${(Math.min(36, Math.max(14, v)) - 25) / 22 * 180}deg)`;
+    put('b-out', v.toFixed(1)); put('b-zone', zone);
+    put('b-say', `The healthy range for your height is ${lo} to ${hi} kg.` + (v < 18.5 ? ' Gaining a few kilos, slowly, with some lifting is a good plan.' : v < 23 ? ' Keep doing what you are doing.' : ' If you carry a lot of muscle, check your waist too: aim for less than half your height.'));
+    share(`My BMI is ${v.toFixed(1)}.`);
+  });
+</script>

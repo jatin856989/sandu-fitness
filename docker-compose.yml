@@ -1,0 +1,28 @@
+name: sandhu-fitness
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        SITE_URL: ${SITE_URL:?Set SITE_URL in .env}
+    image: sandhu-fitness:latest
+    restart: unless-stopped
+    # Loopback only. The host's nginx is the way in.
+    ports:
+      - "127.0.0.1:${PORT:-4500}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/robots.txt"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    logging:
+      options: { max-size: "5m", max-file: "3" }

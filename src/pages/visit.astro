@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Planner from '../components/Planner.astro';
+import { site, wa } from '../data/site';
+---
+<Base title="Find us: Sandhu Fitness Center, New Anaj Mandi Road, Shahabad"
+  description="Sandhu Fitness Center is on New Anaj Mandi Road, Majri Mohalla, Shahabad Markanda 136135. Map, directions, phone 082228 00555, open 5 AM to 8:30 PM."
+  crumbs={[['Find us', '/visit/']]}>
+  <section class="top" data-tone="gold">
+    <h1>On the mandi road, Majri Mohalla</h1>
+    <div class="facts">
+      <address>{site.street}<br />{site.locality}, {site.district}<br />{site.region} {site.postcode}</address>
+      <p><strong>{site.hours.display}</strong><br />Call before a Sunday or holiday visit.</p>
+      <p><a class="tel display" href={`tel:${site.phone}`}>{site.phoneDisplay}</a></p>
+    </div>
+    <div class="actions">
+      <a class="btn" href={site.links.directions}>Get directions</a>
+      <a class="btn line" href={wa('Hi, I am on my way to Sandhu Fitness Center. Can you share the location?')}>WhatsApp the gym</a>
+      <a class="btn line" href={site.links.instagram}>See the gym on Instagram</a>
+    </div>
+  </section>
+  <iframe src={site.links.mapEmbed} title="Map showing Sandhu Fitness Center in Shahabad Markanda" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  <section class="band" data-tone="chalk">
+    <div class="wrap pair">
+      <div>
+        <h2>Getting here</h2>
+        <p><strong>From inside Shahabad:</strong> come along Barara Road and turn onto New Anaj Mandi Road. The gym is just after the turn, in Majri Mohalla.</p>
+        <p><strong>From Kurukshetra or Ambala:</strong> take the highway to Shahabad Markanda, turn into town and follow the map to New Anaj Mandi Road.</p>
+        <p><strong>Harvest season:</strong> mandi roads get busy with tractor trolleys. Allow a few extra minutes.</p>
+        <p><strong>Plus code:</strong> {site.plusCode}. Paste it into Google Maps.</p>
+      </div>
+      <Planner />
+    </div>
+  </section>
+</Base>
+<style>
+  .top { padding: 9rem var(--gutter) clamp(3rem, 6vw, 5rem); display: grid; gap: 2.4rem; }
+  h1 { font-size: clamp(2.7rem, 7.6vw, 7.8rem); font-weight: 900; font-stretch: 112%; line-height: 0.92; max-width: 12ch; }
+  .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1.5rem 3rem; font-size: 1.25rem; }
+  address { font-style: normal; }
+  .tel { font-size: clamp(1.7rem, 3vw, 2.8rem); }
+  iframe { width: 100%; height: min(70vh, 38rem); border: 0; background: #dfe3dc; }
+  .pair { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(2rem, 6vw, 6rem); }
+  .pair > div { display: grid; gap: 1.1rem; align-content: start; }
+  @media (max-width: 900px) { .facts, .pair { grid-template-columns: 1fr; } }
+</style>

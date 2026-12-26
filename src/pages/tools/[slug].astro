@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import Bmi from '../../components/tools/Bmi.astro';
+import BodyFat from '../../components/tools/BodyFat.astro';
+import Calories from '../../components/tools/Calories.astro';
+import Protein from '../../components/tools/Protein.astro';
+import Water from '../../components/tools/Water.astro';
+import OneRep from '../../components/tools/OneRep.astro';
+import Burn from '../../components/tools/Burn.astro';
+import Goal from '../../components/tools/Goal.astro';
+import Timer from '../../components/tools/Timer.astro';
+import PlateCalc from '../../components/PlateCalc.astro';
+import { tools, toolBySlug, type Tool } from '../../data/tools';
+import { site, wa } from '../../data/site';
+
+export const getStaticPaths = () => tools.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+interface Props { t: Tool }
+const { t } = Astro.props;
+const parts: Record<string, any> = {
+  'bmi-calculator': Bmi, 'body-fat-calculator': BodyFat, 'calorie-calculator': Calories, 'protein-counter': Protein,
+  'water-calculator': Water, 'one-rep-max-calculator': OneRep, 'plate-calculator': PlateCalc,
+  'calories-burned-calculator': Burn, 'rest-timer': Timer, 'goal-date-calculator': Goal,
+};
+const Part = parts[t.slug];
+const path = `/tools/${t.slug}/`;
+const plain = 'Hi, I used the calculators on your website. I want to visit Sandhu Fitness Center.';
+---
+<Base title={t.title} description={t.description} tone={t.tone} crumbs={[['Calculators', '/tools/'], [t.name, path]]}
+  schema={[{ '@type': 'WebApplication', name: t.name, description: t.description, url: new URL(path, Astro.site).href, applicationCategory: 'HealthApplication', operatingSystem: 'Any', isAccessibleForFree: true, provider: { '@id': new URL('/#gym', Astro.site).href } }]}>
+  <section class="top" data-tone={t.tone}>
+    <div class="say"><h1>{t.h1}</h1><p class="lead">{t.lead}</p><p><a href="/tools/">All calculators</a></p></div>
+    <div class="tool">
+      <Part start={60} />
+      <a class="btn send" id="send" data-to={site.whatsapp} href={wa(plain)}>Ask a trainer on WhatsApp</a>
+    </div>
+  </section>
+  <section class="band" data-tone={t.tone === 'chalk' ? 'gold' : 'chalk'}>
+    <div class="wrap pair"><h2>How it works</h2><div class="how">{t.how.map((x) => <p>{x}</p>)}</div></div>
+    <div class="wrap pair faqs"><h2>Good to know</h2><div class="faq">{t.faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></div>
+  </section>
+  <nav class="next" aria-label="More calculators">
+    {t.next.map(toolBySlug).map((n) => <a data-tone={n.tone} href={`/tools/${n.slug}/`}><b class="display">{n.name}</b><span>{n.short}</span></a>)}
+  </nav>
+</Base>
+<style>
+  .top { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; padding: 8.5rem var(--gutter) clamp(3rem, 6vw, 5rem); }
+  .say { display: grid; gap: 1.3rem; }
+  h1 { font-size: clamp(2.5rem, 5.4vw, 5.4rem); font-weight: 900; line-height: 0.95; }
+  .tool :global(.two) { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .tool :global(.figure) { margin-top: 1.8rem; font-size: clamp(3rem, 7.4vw, 6.4rem); font-weight: 900; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+  .tool :global(b.display#b-out) { font-size: clamp(3.4rem, 7vw, 6rem); font-weight: 900; }
+  .tool :global(form > div[aria-live] > p:last-of-type) { font-size: 1.25rem; min-height: 2.9em; }
+  .send { margin-top: 1.4rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(1.5rem, 6vw, 6rem); }
+  .faqs { margin-top: clamp(3rem, 7vw, 6rem); }
+  .how { display: grid; gap: 1.1rem; font-size: 1.2rem; }
+  .next { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .next a { display: grid; gap: 0.7rem; align-content: start; padding: clamp(2rem, 4vw, 3.5rem) var(--gutter); text-decoration: none; }
+  .next b { font-size: clamp(1.6rem, 2.6vw, 2.5rem); }
+  .next a:hover b { text-decoration: underline; text-decoration-thickness: 0.08em; }
+  @media (max-width: 900px) { .top, .pair, .next { grid-template-columns: 1fr; } .top { padding-top: 6.5rem; } .send { width: 100%; } }
+</style>
+<script>
+  const send = document.getElementById('send') as HTMLAnchorElement;
+  const base = send.href;
+  const label = send.textContent!;
+  document.addEventListener('tool-result', (e) => {
+    const text = (e as CustomEvent<string | null>).detail;
+    send.href = text ? `https://wa.me/${send.dataset.to}?text=${encodeURIComponent(`Hi, I used the calculator on your website. ${text} Can you help me plan my training at Sandhu Fitness Center?`)}` : base;
+    send.textContent = text ? 'Send this result to the gym' : label;
+  });
+</script>

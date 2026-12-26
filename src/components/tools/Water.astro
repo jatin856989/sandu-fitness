@@ -1,0 +1,28 @@
+---
+import Num from './Num.astro';
+---
+<form id="water">
+  <div class="two">
+    <Num id="w-kg" label="Weight, kg" min={30} max={250} step={0.1} value={65} keep="kg" />
+    <div class="field"><label for="w-min">Training today</label><select id="w-min"><option value="0">Rest day</option><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></div>
+    <div class="field"><label for="w-hot">Weather</label><select id="w-hot"><option value="0">Normal</option><option value="500">Hot, sweating a lot</option></select></div>
+  </div>
+  <div aria-live="polite"><p class="figure display"><span id="w-out"></span></p><p id="w-say"></p></div>
+  <div id="w-glasses" aria-hidden="true"></div>
+</form>
+<style>
+  #w-glasses { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1.4rem; }
+  #w-glasses :global(i) { width: 1.9rem; height: 2.5rem; border: 2px solid var(--ink); border-top: 0; background: linear-gradient(#fff 0 0) 0 100% / 100% 78% no-repeat; clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%); }
+</style>
+<script>
+  import { num, put, run, share } from '../../scripts/tool';
+  run('water', () => {
+    const ml = num('w-kg') * 35 + (num('w-min') / 60) * 500 + num('w-hot');
+    const box = document.getElementById('w-glasses')!;
+    if (Number.isNaN(ml)) { put('w-out', '–'); put('w-say', 'Enter your weight in kg.'); box.replaceChildren(); return share(null); }
+    const g = Math.round(ml / 250), l = (ml / 1000).toFixed(1);
+    put('w-out', `${l} litres`); put('w-say', `About ${g} glasses of 250 ml, spread through the day.`);
+    box.replaceChildren(...Array.from({ length: g }, () => document.createElement('i')));
+    share(`I should drink about ${l} litres of water a day.`);
+  });
+</script>

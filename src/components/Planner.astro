@@ -1,0 +1,82 @@
+---
+// Builds a WhatsApp message from three answers. Nothing is stored or sent by the site.
+import { site, wa } from '../data/site';
+import { programs } from '../data/programs';
+interface Props { pick?: string }
+const { pick = 'beginners' } = Astro.props;
+const times = ['Early morning', 'Late morning', 'Afternoon', 'Evening'];
+---
+<form class="planner" id="plan-form" data-to={site.whatsapp}>
+  <fieldset>
+    <legend class="legend">What are you here for?</legend>
+    <div class="goals">
+      {programs.map((p) => (
+        <label data-tone={p.tone}>
+          <input type="radio" name="goal" value={p.name} checked={p.slug === pick} />
+          <span class="ring" aria-hidden="true"></span>
+          {p.name}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend class="legend">When can you come?</legend>
+    <div class="times">
+      {times.map((t, i) => <label><input type="radio" name="time" value={t} checked={i === 3} /><span>{t}</span></label>)}
+    </div>
+  </fieldset>
+  <div class="field"><label for="plan-name">Your name</label><input id="plan-name" name="name" type="text" autocomplete="given-name" maxlength="40" /></div>
+  <div class="send">
+    <p class="bubble" id="plan-text" aria-live="polite">Hi, I want to visit Sandhu Fitness Center.</p>
+    <a class="btn" id="plan-go" href={wa('Hi, I want to visit Sandhu Fitness Center.')}>Send on WhatsApp</a>
+    <p>Prefer to talk? Call <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>.</p>
+  </div>
+</form>
+
+<style>
+  .planner { display: grid; gap: 2rem; }
+  fieldset { border: 0; padding: 0; }
+  .legend { margin-bottom: 0.8rem; padding: 0; }
+  label { cursor: pointer; }
+  .goals { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; }
+  .goals label { position: relative; display: grid; align-content: space-between; gap: 1.6rem; min-height: 9rem; padding: 0.9rem; border: 2px solid #15130f; font-weight: 700; line-height: 1.15; transition: translate 0.3s var(--press); }
+  .goals input, .times input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .ring { width: 2.6rem; aspect-ratio: 1; border: 0.5rem solid var(--ink); border-radius: 50%; transition: border-width 0.25s var(--press); }
+  .goals label:has(:checked) { translate: 0 -0.7rem; box-shadow: 0 0.7rem 0 #15130f; }
+  .goals label:has(:checked) .ring { border-width: 1.05rem; }
+  .goals label:has(:focus-visible), .times label:has(:focus-visible) { outline: 3px solid #15130f; outline-offset: 4px; }
+  .times { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .times label { position: relative; }
+  .times span { display: grid; place-items: center; min-height: 3.4rem; padding: 0.4rem; border: 2px solid var(--ink); margin-left: -2px; font-weight: 650; text-align: center; line-height: 1.1; }
+  .times label:first-child span { margin-left: 0; }
+  .times :checked + span { background: var(--ink); color: var(--on); }
+  .send { display: grid; justify-items: start; gap: 1.1rem; }
+  .bubble { padding: 1rem 1.2rem; background: #d9fdd3; color: #15130f; border-radius: 0.2rem 1rem 1rem; }
+  @media (max-width: 700px) {
+    .goals { grid-template-columns: 1fr; }
+    .goals label { grid-template-columns: auto 1fr; align-items: center; min-height: 3.6rem; padding: 0.6rem 0.9rem; gap: 0.9rem; }
+    .ring { width: 1.9rem; border-width: 0.35rem; }
+    .goals label:has(:checked) { translate: 0.6rem 0; box-shadow: -0.6rem 0 0 #15130f; }
+    .goals label:has(:checked) .ring { border-width: 0.75rem; }
+    .times { grid-template-columns: 1fr 1fr; gap: 2px 0; }
+    .btn { width: 100%; }
+  }
+</style>
+<script>
+  const form = document.getElementById('plan-form') as HTMLFormElement;
+  const text = document.getElementById('plan-text')!;
+  const go = document.getElementById('plan-go') as HTMLAnchorElement;
+  const reasons: Record<string, string> = { 'First-timers': 'I am new to the gym' };
+  const write = () => {
+    const d = new FormData(form);
+    const name = String(d.get('name') ?? '').trim();
+    const goal = String(d.get('goal'));
+    const why = reasons[goal] ?? `I am interested in ${goal.toLowerCase()}`;
+    const msg = `Hi${name ? `, I am ${name}` : ''}. ${why} and I want to visit Sandhu Fitness Center. ${d.get('time')} suits me. When should I come?`;
+    text.textContent = msg;
+    go.href = `https://wa.me/${form.dataset.to}?text=${encodeURIComponent(msg)}`;
+  };
+  form.addEventListener('input', write);
+  form.addEventListener('submit', (e) => { e.preventDefault(); location.href = go.href; });
+  write();
+</script>

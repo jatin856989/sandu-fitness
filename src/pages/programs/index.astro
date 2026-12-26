@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import { programs } from '../../data/programs';
+---
+<Base title="Gym programs in Shahabad Markanda | Sandhu Fitness Center"
+  description="Five ways to train at Sandhu Fitness Center, Shahabad Markanda: strength, weight gain, fat loss, personal training and a four-week plan for first-timers."
+  crumbs={[['Programs', '/programs/']]}>
+  <section class="top" data-tone="gold">
+    <h1>Pick your plate</h1>
+    <p class="lead">Five programs, each matched to a plate. Not sure? Take the white one. It is the lightest, and everyone passes through it.</p>
+  </section>
+  <ul class="rows">
+    {programs.map((p) => (
+      <li data-tone={p.tone}>
+        <a href={`/programs/${p.slug}/`}>
+          <b class="display" aria-hidden="true">{p.kg}<small> kg</small></b>
+          <div><h2>{p.name}</h2><p>{p.short}</p></div>
+          <span class="ring" aria-hidden="true"></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+<style>
+  .top { padding: 9rem var(--gutter) clamp(3rem, 6vw, 5rem); display: grid; gap: 1.4rem; }
+  h1 { font-size: clamp(3rem, 9.4vw, 9.5rem); font-weight: 900; font-stretch: 122%; line-height: 0.9; }
+  li { overflow: hidden; }
+  li a { position: relative; display: grid; grid-template-columns: 2.9em 1fr; align-items: center; gap: clamp(1rem, 4vw, 4rem); padding: clamp(2rem, 4vw, 3.4rem) var(--gutter); text-decoration: none; font-size: clamp(1rem, 6vw, 6rem); }
+  b { font-size: 1.35em; font-weight: 900; font-stretch: 110%; font-variant-numeric: tabular-nums; line-height: 0.8; }
+  h2 { font-size: clamp(1.8rem, 4.4vw, 4rem); margin-bottom: 0.7rem; transition: font-stretch 0.45s var(--press); }
+  li p { font-size: 1.15rem; max-width: 48ch; }
+  b small { font-size: 0.32em; font-stretch: 100%; }
+  .ring { position: absolute; right: -6rem; top: 50%; width: 22rem; aspect-ratio: 1; border: 4.2rem solid var(--line); border-radius: 50%; translate: 45% -50%; transition: translate 0.6s var(--press); }
+  li a:hover .ring, li a:focus-visible .ring { translate: -8% -50%; }
+  li a:hover h2 { font-stretch: 140%; }
+  @media (max-width: 760px) { li a { grid-template-columns: 1fr; gap: 1rem; } b { font-size: 4rem; } .ring { top: 0; width: 13rem; border-width: 2.5rem; } }
+</style>

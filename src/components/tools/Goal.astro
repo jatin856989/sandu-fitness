@@ -1,0 +1,32 @@
+---
+import Num from './Num.astro';
+---
+<form id="goal">
+  <div class="two">
+    <Num id="g-now" label="Weight now, kg" min={30} max={250} step={0.1} value={65} keep="kg" />
+    <Num id="g-to" label="Target weight, kg" min={30} max={250} step={0.1} value={70} keep="target" />
+    <Num id="g-cm" label="Height, cm" min={130} max={220} value={170} keep="cm" />
+    <div class="field"><label for="g-pace">Pace</label><select id="g-pace"><option value="1">Steady</option><option value="2">Fast</option></select></div>
+  </div>
+  <div aria-live="polite"><p class="figure display"><span id="g-out"></span></p><p id="g-say"></p></div>
+</form>
+<style>.figure { font-size: clamp(2.2rem, 5vw, 4.4rem); }</style>
+<script>
+  import { num, put, run, share } from '../../scripts/tool';
+  run('goal', () => {
+    const now = num('g-now'), to = num('g-to'), m = num('g-cm') / 100, pace = num('g-pace');
+    const stop = (big: string, say: string) => { put('g-out', big); put('g-say', say); share(null); };
+    if (Number.isNaN(now + to + m)) return stop('–', 'Fill in every box to see your date.');
+    const low = Math.ceil(18.5 * m * m);
+    if (to < now && to < low) return stop('Too low', `A healthy weight for your height starts at ${low} kg. Pick a higher target, or talk to a doctor first.`);
+    if (Math.abs(to - now) < 0.1) return stop('You are there', 'Now hold it. Keep lifting and eat at maintenance.');
+    // Loss is a share of current body weight, so it slows as you get lighter.
+    const weeks = Math.ceil(to > now ? (to - now) / (0.25 * pace) : Math.log(to / now) / Math.log(1 - 0.005 * pace));
+    const d = new Date(); d.setDate(d.getDate() + weeks * 7);
+    const when = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const diff = Math.round(Math.abs(to - now) * 10) / 10;
+    put('g-out', when);
+    put('g-say', `${weeks} ${weeks === 1 ? 'week' : 'weeks'} to ${to > now ? 'gain' : 'lose'} ${diff} kg. Add a few weeks for festivals and travel.`);
+    share(`I want to go from ${now} kg to ${to} kg by ${when}.`);
+  });
+</script>

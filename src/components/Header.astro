@@ -1,0 +1,74 @@
+---
+import Mark from './Mark.astro';
+import { site } from '../data/site';
+const links = [
+  ['/programs/', 'Programs'],
+  ['/join/', 'Fees and joining'],
+  ['/tools/', 'Calculators'],
+  ['/visit/', 'Find us'],
+];
+const here = Astro.url.pathname;
+---
+<header id="top">
+  <a class="brand" href="/" aria-label={`${site.name}, home`}>
+    <Mark size={42} />
+    <span>Sandhu <small>Fitness Center</small></span>
+  </a>
+  <nav aria-label="Main">
+    {links.map(([href, label]) => <a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+  </nav>
+  <a class="call" href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
+  <button class="menu" type="button" popovertarget="menu">Menu</button>
+</header>
+<div id="menu" popover data-tone="rubber">
+  <button class="menu" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
+  <nav aria-label="Mobile">
+    <a href="/">Home</a>
+    {links.map(([href, label]) => <a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+  </nav>
+  <p>{site.street}, {site.town}<br />{site.hours.display}</p>
+</div>
+
+<style>
+  header {
+    position: absolute; inset: 0 0 auto; z-index: 20;
+    display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.4rem);
+    padding: 1rem var(--gutter); color: var(--head-ink, #15130f);
+  }
+  header.pinned {
+    position: fixed; background: var(--rubber); color: #f4f3ee; padding-block: 0.6rem;
+    translate: 0 -110%; transition: translate 0.4s var(--press);
+  }
+  header.pinned.show { translate: 0 0; }
+  .brand { display: flex; align-items: center; gap: 0.7rem; margin-right: auto; text-decoration: none; font: 900 1.3rem/0.95 var(--display); font-stretch: 125%; }
+  .brand small { display: block; margin-top: 0.22em; font: 600 0.9rem/1 var(--body); }
+  header nav { display: flex; gap: clamp(1rem, 2.2vw, 2.2rem); }
+  header nav a, .call { padding: 0.6rem 0; font-weight: 600; text-decoration: none; background: linear-gradient(currentColor 0 0) 0 88% / 0 2px no-repeat; transition: background-size 0.3s var(--press); white-space: nowrap; }
+  header nav a:hover, header nav a[aria-current], .call:hover { background-size: 100% 2px; }
+  .call { font-weight: 750; }
+  .menu { display: none; min-height: 2.75rem; padding: 0 1.1rem; border: 2px solid currentColor; background: none; color: inherit; font-weight: 700; cursor: pointer; }
+  #menu { border: 0; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 1rem var(--gutter) 2rem; }
+  #menu:popover-open { display: flex; flex-direction: column; justify-content: space-between; }
+  #menu .menu { display: block; align-self: flex-end; }
+  #menu nav { display: grid; gap: 0.35rem; }
+  #menu nav a { padding: 0.35rem 0; font: 850 clamp(2rem, 10vw, 3.2rem)/1.05 var(--display); text-decoration: none; }
+  #menu nav a[aria-current] { color: var(--gold); }
+  @media (max-width: 940px) {
+    header nav, .call { display: none; }
+    .menu { display: block; }
+  }
+</style>
+<script>
+  const bar = document.getElementById('top')!;
+  let last = scrollY;
+  // Out of the way while reading down, back the moment you scroll up.
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (y < 120) bar.classList.remove('pinned', 'show');
+    else {
+      if (y > innerHeight * 0.6) bar.classList.add('pinned');
+      if (Math.abs(y - last) > 6) bar.classList.toggle('show', y < last);
+    }
+    last = y;
+  }, { passive: true });
+</script>

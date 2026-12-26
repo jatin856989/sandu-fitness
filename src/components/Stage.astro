@@ -1,0 +1,225 @@
+---
+// Hero, five plates and the lift. One sticky canvas runs behind the text of all
+// seven sections; each section paints its own ground underneath it.
+import { programs } from '../data/programs';
+import { site } from '../data/site';
+---
+<div class="stage" id="stage">
+  <div class="view" aria-hidden="true">
+    <canvas id="bar3d"></canvas>
+    <p class="tally display"><b id="kg">20</b> kg on the bar</p>
+  </div>
+
+  <section class="step hero" data-tone="gold" data-step>
+    <div class="copy">
+      <h1 lang="hi-Latn"><span>Yahan dum</span> <span>tulta hai.</span></h1>
+      <div class="sub">
+        <p class="lead">
+          Up the road, the mandi weighs grain. In here, we weigh effort. {site.name} is the gym on
+          New Anaj Mandi Road, {site.town}.
+        </p>
+        <div class="actions">
+          <a class="btn" href="#plan">Plan your first visit</a>
+          <a class="btn line" href={site.links.directions}>Get directions</a>
+        </div>
+      </div>
+    </div>
+    <picture>
+      <source media="(max-aspect-ratio: 9/10)" srcset="/bar-poster-tall.webp" width="780" height="1688" />
+      <img class="poster" src="/bar-poster.webp" width="1440" height="900" alt="" fetchpriority="high" />
+    </picture>
+  </section>
+
+  {programs.map((p) => (
+    <section class="step plate" data-tone={p.tone} data-step>
+      <div class="copy">
+        <h2><a href={`/programs/${p.slug}/`}>{p.name}</a></h2>
+        <p class="lead">{p.short}</p>
+        <a class="btn" href={`/programs/${p.slug}/`} aria-label={`See the program: ${p.name}`}>See the program</a>
+      </div>
+      <svg class="flat" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="98" fill="currentColor" opacity=".18" /><circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="3" />
+        <circle cx="100" cy="100" r="14" fill="currentColor" /><text x="100" y="60" text-anchor="middle" fill="currentColor">{p.kg} KG</text>
+      </svg>
+    </section>
+  ))}
+
+  <section class="step lift" data-tone="rubber" data-step id="lift">
+    <div class="copy">
+      <h2 lang="hi-Latn" id="lift-title">170 kilo. Ab uthao.</h2>
+      <div class="lamps" id="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="foot">
+        <button class="btn" id="hold" type="button" aria-describedby="lift-say"><span class="fill" id="fill"></span><span id="hold-text">Hold to lift</span></button>
+        <p id="lift-say" role="status">Press and hold until the bar locks out.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .stage { position: relative; overflow-x: clip; }
+  .view { position: sticky; top: 0; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; z-index: 1; pointer-events: none; overflow: hidden; }
+  canvas { width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
+  .stage.live canvas { opacity: 1; }
+  .tally {
+    position: absolute; right: var(--gutter); bottom: 2rem; padding: 0.55rem 0.9rem; background: #15130f; color: #fff;
+    font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.3s;
+  }
+  .stage.loading .tally { opacity: 1; }
+  .step { position: relative; min-height: 100vh; min-height: 100svh; display: flex; padding: 6.5rem var(--gutter) 3rem; }
+  .copy { position: relative; z-index: 2; width: 100%; }
+  .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; transition: opacity 0.4s; }
+  .stage.live .poster { opacity: 0; }
+
+  .hero .copy { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+  h1 { font-size: clamp(3rem, 11.6vw, 13rem); font-weight: 900; font-stretch: 125%; line-height: 0.86; letter-spacing: -0.03em; }
+  h1 span { display: block; white-space: nowrap; transform-origin: 0 100%; animation: press 1.1s var(--press) both; }
+  h1 span:nth-child(2) { animation-delay: 0.09s; }
+  /* The headline starts squashed under load and presses up to full height. */
+  @keyframes press { from { transform: scaleY(0.12); font-stretch: 150%; } }
+  .sub { display: grid; gap: 1.6rem; max-width: 31rem; }
+
+  .plate { align-items: center; }
+  .plate .copy { max-width: min(46%, 40rem); display: grid; gap: 1.5rem; justify-items: start; }
+  .plate h2 { font-size: clamp(2.6rem, 6.4vw, 6.4rem); font-weight: 900; font-stretch: 100%; line-height: 0.92; }
+  .plate h2 a { text-decoration: none; }
+  .flat { display: none; position: absolute; right: 6vw; top: 50%; width: min(36vw, 30rem); translate: 0 -50%; }
+  .flat text { font: 900 22px var(--display); }
+  .stage.flat-mode .flat { display: block; }
+  .stage.flat-mode .tally { display: none; }
+
+  .lift { padding-top: clamp(5rem, 12vh, 8rem); }
+  .lift .copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .lift h2 { font-size: clamp(2.4rem, 7.4vw, 7.5rem); font-weight: 900; }
+  .lamps { display: flex; gap: 1rem; margin-top: 1.6rem; }
+  .lamps i { width: clamp(1.6rem, 3vw, 2.6rem); aspect-ratio: 1; border-radius: 50%; background: #35312a; }
+  .lamps.on i { background: #fff; box-shadow: 0 0 2.4rem 0.3rem rgb(255 255 255 / 0.6); transition: 0.12s; }
+  .lamps.on i:nth-child(2) { transition-delay: 0.16s; }
+  .lamps.on i:nth-child(3) { transition-delay: 0.32s; }
+  .foot { margin-top: auto; display: grid; justify-items: center; gap: 0.9rem; padding-bottom: 1rem; }
+  #hold { min-width: min(20rem, 80vw); min-height: 4.4rem; font-size: 1.3rem; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #hold span { position: relative; }
+  #hold .fill { position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: 0 0; }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Plate names widen as they come under load, then settle. */
+      .plate h2 { animation: widen linear both; animation-timeline: view(); animation-range: entry 20% contain 40%; }
+      @keyframes widen { from { font-stretch: 50%; } }
+    }
+  }
+
+  @media (max-width: 860px), (max-aspect-ratio: 9/10) {
+    .step { padding-top: 5.5rem; padding-bottom: 5.5rem; }
+    h1 { font-size: 12.9vw; font-stretch: 112%; line-height: 0.9; }
+    .hero .copy { justify-content: flex-start; gap: 1.2rem; }
+    .hero .btn { padding-inline: 1.1rem; }
+    .plate { align-items: flex-end; }
+    .plate .copy { max-width: none; gap: 1rem; }
+    .plate h2 { font-size: clamp(2.6rem, 12.4vw, 5rem); }
+    .tally { inset: 1rem auto auto var(--gutter); font-size: 1rem; }
+    .flat { top: 30%; right: 50%; width: 60vw; translate: 50% -50%; }
+    .foot { padding-bottom: 0; }
+  }
+</style>
+
+<script>
+  import type { Barbell } from '../scripts/barbell';
+
+  const stage = document.getElementById('stage')!;
+  const canvas = document.getElementById('bar3d') as HTMLCanvasElement;
+  const steps = [...stage.querySelectorAll<HTMLElement>('[data-step]')];
+  const kg = document.getElementById('kg')!;
+  const hold = document.getElementById('hold') as HTMLButtonElement;
+  const holdText = document.getElementById('hold-text')!;
+  const say = document.getElementById('lift-say')!;
+  const title = document.getElementById('lift-title')!;
+  const lamps = document.getElementById('lamps')!;
+  const fill = document.getElementById('fill')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let bar: Barbell | null = null;
+  let onScreen = true;
+  let raf = 0;
+  let s = 0;
+  let lift = 0;
+  let holding = false;
+  let done = false;
+  let before = 0;
+
+  /** Which section is centred, as a decimal: 2.5 is halfway from the 2nd to the 3rd plate. */
+  function target() {
+    const mid = innerHeight / 2;
+    const centres = steps.map((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+    if (centres[0] >= mid) return 0;
+    for (let i = 1; i < centres.length; i++)
+      if (centres[i] >= mid) return i - (centres[i] - mid) / (centres[i] - centres[i - 1]);
+    return centres.length - 1;
+  }
+
+  function finish() {
+    done = true;
+    holding = false;
+    title.textContent = 'Good lift.';
+    say.textContent = 'That one was easy. The real bar is on New Anaj Mandi Road.';
+    holdText.textContent = 'Plan your first visit';
+    lamps.classList.add('on');
+    navigator.vibrate?.([40, 60, 40]);
+  }
+
+  function frame(now: number) {
+    raf = 0;
+    const dt = Math.min(0.05, (now - before) / 1000 || 0.016);
+    before = now;
+    const to = target();
+    s = calm ? Math.round(to) : s + (to - s) * (1 - Math.exp(-dt * 9));
+    if (done) lift += (1 - lift) * (1 - Math.exp(-dt * 8));
+    else if (holding) {
+      // Fast off the floor, slow through the sticking point, then lockout.
+      const grind = lift > 0.45 && lift < 0.75 ? 0.22 : 0.62;
+      lift = Math.min(1, lift + dt * grind);
+      if (lift >= 1) finish();
+    } else lift = Math.max(0, lift - dt * 2.6);
+    fill.style.transform = `scaleX(${done ? 0 : lift})`;
+    stage.classList.toggle('loading', s > 0.6 && s < 5.7);
+    if (bar) {
+      bar.setProgress(s);
+      bar.setLift(lift, holding ? 0.35 + lift * 0.65 : 0);
+      bar.render(now);
+    }
+    if (onScreen) raf = requestAnimationFrame(frame);
+  }
+  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) wake(); }).observe(stage);
+
+  const grab = () => { if (!done) { holding = true; say.textContent = 'Keep holding…'; } };
+  const drop = () => { if (holding) { holding = false; say.textContent = 'Dropped it. Hold a little longer.'; } };
+  hold.addEventListener('pointerdown', grab);
+  addEventListener('pointerup', drop);
+  addEventListener('pointercancel', drop);
+  hold.addEventListener('contextmenu', (e) => e.preventDefault());
+  hold.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !done) { e.preventDefault(); if (!e.repeat) grab(); } });
+  hold.addEventListener('keyup', drop);
+  hold.addEventListener('blur', drop);
+  // The release that ends the lift also fires a click, so only a fresh press navigates.
+  let fresh = false;
+  hold.addEventListener('pointerdown', () => { fresh = done; });
+  hold.addEventListener('click', (e) => { if (done && (fresh || e.detail === 0)) document.getElementById('plan')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); });
+
+  async function start() {
+    try {
+      const { createBarbell } = await import('../scripts/barbell');
+      bar = await createBarbell(canvas, calm);
+      bar.onLoad((n) => { kg.textContent = String(n); });
+      new ResizeObserver(() => bar?.resize()).observe(canvas);
+      s = target();
+      wake();
+      requestAnimationFrame(() => stage.classList.add('live'));
+    } catch {
+      stage.classList.add('flat-mode');
+    }
+  }
+  if (document.readyState === 'complete') start();
+  else addEventListener('load', start, { once: true });
+</script>

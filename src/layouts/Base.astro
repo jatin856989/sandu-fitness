@@ -1,0 +1,101 @@
+---
+import '../styles/global.css';
+import displayFont from '@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2?url';
+import bodyFont from '@fontsource-variable/anek-latin/files/anek-latin-latin-wght-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  tone?: string;
+  crumbs?: [string, string][];
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, tone = 'gold', crumbs = [], schema = [], noindex = false } = Astro.props;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const canonical = abs(Astro.url.pathname);
+const grounds: Record<string, string> = { gold: '#f4b301', red: '#c8171f', blue: '#1238b0', green: '#08703a', chalk: '#eef0eb', rubber: '#15130f' };
+const light = tone === 'gold' || tone === 'chalk';
+
+const gym = {
+  '@type': 'ExerciseGym',
+  '@id': abs('/#gym'),
+  name: site.name,
+  alternateName: site.nameHi,
+  url: abs('/'),
+  telephone: site.phone,
+  image: abs('/og.jpg'),
+  logo: abs('/icon-512.png'),
+  address: {
+    '@type': 'PostalAddress', streetAddress: site.street, addressLocality: site.locality,
+    addressRegion: site.region, postalCode: site.postcode, addressCountry: 'IN',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  hasMap: site.links.google,
+  areaServed: { '@type': 'City', name: site.town },
+  sameAs: [site.links.instagram, site.links.google, site.links.justdial],
+  ...(site.hours.confirmedDays.length && {
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification', dayOfWeek: site.hours.confirmedDays,
+      opens: site.hours.open, closes: site.hours.close,
+    },
+  }),
+};
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    gym,
+    { '@type': 'WebSite', '@id': abs('/#site'), url: abs('/'), name: site.name, inLanguage: 'en-IN', publisher: { '@id': abs('/#gym') } },
+    ...(crumbs.length ? [{
+      '@type': 'BreadcrumbList',
+      itemListElement: [['Home', '/'], ...crumbs].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(path) })),
+    }] : []),
+    ...schema,
+  ],
+};
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content={grounds[tone]} />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs('/og.jpg')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}, ${site.town}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="geo.region" content="IN-HR" />
+    <meta name="geo.placename" content={site.town} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(graph).replace(/</g, '\\u003c')} />
+  </head>
+  <body style={`--head-ink:${light ? '#15130f' : '#fff'}`}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+  </body>
+</html>
+<style>
+  .skip { position: absolute; left: 1rem; top: -5rem; z-index: 50; padding: 0.8rem 1.2rem; background: #15130f; color: #fff; }
+  .skip:focus { top: 1rem; }
+</style>

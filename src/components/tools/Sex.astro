@@ -1,0 +1,5 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<div class="field"><label for={id}>Body</label><select id={id} data-keep="sex"><option value="1">Male</option><option value="0">Female</option></select></div>

@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Planner from '../components/Planner.astro';
+import { plans, site, wa } from '../data/site';
+---
+<Base title="Gym fees and joining | Sandhu Fitness Center, Shahabad Markanda"
+  description="Join Sandhu Fitness Center in Shahabad Markanda. Membership lengths, how to get the current fee on WhatsApp, what to bring and what happens on day one."
+  crumbs={[['Fees and joining', '/join/']]}>
+  <section class="top" data-tone="gold">
+    <h1>Join for a month. Or a year.</h1>
+    <p class="lead">Choose how long, tap to ask, and the gym replies with today’s fee. You can also walk in and ask at the desk.</p>
+  </section>
+  <section class="band" data-tone="chalk">
+    <ul class="wrap plans">
+      {plans.map((p) => (
+        <li>
+          <h2>{p.name}</h2><p>{p.note}</p>
+          {p.price ? <b class="display">{p.price}</b> : <a class="btn" href={wa(`Hi, what is the current fee for ${p.length} at Sandhu Fitness Center?`)} aria-label={`Ask the fee for ${p.length} on WhatsApp`}>Ask the fee</a>}
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="band" data-tone="green">
+    <div class="wrap">
+      <h2>Your first day</h2>
+      <ol class="day">
+        <li><h3>Walk in</h3><p>Come any time between {site.hours.display.replace(' to ', ' and ')}. Look around, watch a set or two, ask about fees.</p></li>
+        <li><h3>Say your goal</h3><p>Gain weight, lose fat, get strong, or “not sure yet”. Mention any old injury.</p></li>
+        <li><h3>Lift something light</h3><p>Learn two or three moves with an easy weight. Leave before you are tired.</p></li>
+      </ol>
+      <p class="bring"><strong>Bring:</strong> clean indoor shoes, a towel, a water bottle and a photo ID in case the desk needs one.</p>
+    </div>
+  </section>
+  <section class="band" data-tone="chalk" id="plan">
+    <div class="wrap pair"><div><h2>Tell us you are coming</h2><p class="lead">Pick a goal and a time. The message is written for you.</p></div><Planner /></div>
+  </section>
+</Base>
+<style>
+  .top { padding: 9rem var(--gutter) clamp(3rem, 6vw, 5rem); display: grid; gap: 1.4rem; }
+  h1 { font-size: clamp(2.7rem, 7.8vw, 8rem); font-weight: 900; font-stretch: 112%; line-height: 0.92; max-width: 11ch; }
+  .plans li { display: grid; grid-template-columns: 1.1fr 1.2fr auto; align-items: center; gap: 1rem 2.5rem; padding: 1.7rem 0; border-top: 2px solid var(--line); }
+  .plans li:last-child { border-bottom: 2px solid var(--line); }
+  .plans h2 { font-size: clamp(1.7rem, 3.3vw, 3rem); }
+  .plans b { font-size: 2.4rem; }
+  .day { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 3rem 0; }
+  .day h3 { font-size: clamp(1.5rem, 2.5vw, 2.2rem); margin-bottom: 0.7rem; }
+  .bring { padding-top: 1.4rem; border-top: 2px solid var(--line); max-width: none; font-size: 1.25rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(2rem, 6vw, 6rem); }
+  .pair .lead { margin-top: 1rem; }
+  @media (max-width: 900px) { .plans li, .day, .pair { grid-template-columns: 1fr; } .plans .btn { justify-self: start; } }
+</style>

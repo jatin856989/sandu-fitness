@@ -1,0 +1,35 @@
+---
+import Num from './Num.astro'; import Sex from './Sex.astro';
+---
+<form id="food">
+  <div class="two">
+    <Sex id="f-sex" />
+    <Num id="f-age" label="Age" min={18} max={80} value={24} keep="age" />
+    <Num id="f-cm" label="Height, cm" min={130} max={220} value={170} keep="cm" />
+    <Num id="f-kg" label="Weight, kg" min={30} max={250} step={0.1} value={65} keep="kg" />
+    <div class="field"><label for="f-act">Your week</label><select id="f-act" data-keep="act"><option value="1.2">Mostly sitting</option><option value="1.375">1 to 3 gym days</option><option value="1.55" selected>3 to 5 gym days</option><option value="1.725">Gym plus physical work</option></select></div>
+    <div class="field"><label for="f-goal">Goal</label><select id="f-goal" data-keep="goal"><option value="400">Gain weight</option><option value="0">Stay the same</option><option value="-400">Lose fat</option></select></div>
+  </div>
+  <div aria-live="polite">
+    <p class="figure display"><span id="f-cal"></span></p><p id="f-say"></p>
+    <dl class="split3"><div><dt>Protein</dt><dd class="display" id="f-p"></dd></div><div><dt>Carbs</dt><dd class="display" id="f-c"></dd></div><div><dt>Fat</dt><dd class="display" id="f-f"></dd></div></dl>
+  </div>
+</form>
+<style>
+  .split3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.4rem; padding-top: 1.1rem; border-top: 2px solid var(--line); }
+  dd { font-size: clamp(1.6rem, 3vw, 2.5rem); }
+</style>
+<script>
+  import { num, put, run, share } from '../../scripts/tool';
+  run('food', () => {
+    const kg = num('f-kg'), goal = num('f-goal');
+    const bmr = 10 * kg + 6.25 * num('f-cm') - 5 * num('f-age') + (num('f-sex') ? 5 : -161);
+    // Never suggest eating below resting needs.
+    const cal = Math.round(Math.max(bmr * num('f-act') + goal, bmr) / 50) * 50;
+    if (Number.isNaN(cal)) { ['f-cal', 'f-p', 'f-c', 'f-f'].forEach((i) => put(i, '–')); put('f-say', 'Fill in every box with an adult’s numbers to see a result.'); return share(null); }
+    const p = Math.round((kg * 1.6) / 5) * 5, f = Math.round((cal * 0.25) / 9 / 5) * 5, c = Math.max(0, Math.round((cal - p * 4 - f * 9) / 4 / 5) * 5);
+    put('f-cal', cal.toLocaleString('en-IN')); put('f-say', 'calories a day');
+    put('f-p', `${p} g`); put('f-c', `${c} g`); put('f-f', `${f} g`);
+    share(`My calorie target is ${cal} a day, to ${goal > 0 ? 'gain weight' : goal < 0 ? 'lose fat' : 'stay the same weight'}.`);
+  });
+</script>

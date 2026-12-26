@@ -1,0 +1,70 @@
+<div id="timer">
+  <div class="dial">
+    <svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="128" /><circle id="t-ring" cx="150" cy="150" r="128" pathLength="1" /></svg>
+    <p class="display" id="t-out" role="timer">1:30</p>
+  </div>
+  <div class="picks" role="group" aria-label="Rest length">
+    {[30, 60, 90, 120, 180].map((s) => <button type="button" data-s={s} aria-pressed={s === 90 ? 'true' : 'false'}>{s < 60 ? `${s} sec` : `${s / 60} min`}</button>)}
+  </div>
+  <div class="actions"><button type="button" class="btn" id="t-go">Start rest</button><button type="button" class="btn line" id="t-reset">Reset</button></div>
+  <p id="t-say" role="status">Sets rested: 0</p>
+</div>
+<style>
+  #timer { display: grid; justify-items: center; gap: 1.5rem; }
+  .dial { position: relative; width: min(100%, 23rem); }
+  circle { fill: none; stroke: #35312a; stroke-width: 26; }
+  #t-ring { stroke: var(--gold); stroke-dasharray: 1; transform: rotate(-90deg); transform-origin: center; }
+  .dial p { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(3.4rem, 9vw, 5rem); font-weight: 900; font-variant-numeric: tabular-nums; }
+  .dial.over p { color: var(--gold); }
+  .picks { display: grid; grid-template-columns: repeat(5, 1fr); width: 100%; max-width: 30rem; }
+  .picks button { min-height: 3.2rem; margin-left: -2px; border: 2px solid var(--ink); background: none; font-weight: 650; line-height: 1.1; cursor: pointer; }
+  .picks [aria-pressed='true'] { background: var(--ink); color: var(--on); }
+  .actions .btn { min-width: 10rem; }
+</style>
+<script>
+  import { share } from '../../scripts/tool';
+  const box = document.getElementById('timer')!, dial = box.querySelector('.dial')!;
+  const out = document.getElementById('t-out')!, ring = document.getElementById('t-ring')!, go = document.getElementById('t-go')!, say = document.getElementById('t-say')!;
+  const picks = [...box.querySelectorAll<HTMLButtonElement>('[data-s]')];
+  // Works from an end time, not ticks, so it stays right when the phone sleeps.
+  let total = 90_000, left = total, end = 0, sets = 0, tick = 0;
+  let audio: AudioContext | null = null, lock: WakeLockSentinel | null = null;
+  const awake = async () => { try { lock = (await navigator.wakeLock?.request('screen')) ?? null; } catch { lock = null; } };
+  const draw = () => {
+    const s = Math.ceil(left / 1000);
+    out.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    ring.style.strokeDashoffset = String(1 - left / total);
+  };
+  const stop = () => { clearInterval(tick); tick = 0; end = 0; lock?.release().catch(() => {}); lock = null; };
+  const beep = () => {
+    navigator.vibrate?.([200, 100, 200]);
+    if (!audio) return;
+    [0, 0.25, 0.5].forEach((at, i) => {
+      const o = audio!.createOscillator(), g = audio!.createGain(), t = audio!.currentTime + at;
+      o.frequency.value = i === 2 ? 1175 : 880; g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g).connect(audio!.destination); o.start(t); o.stop(t + 0.24);
+    });
+  };
+  const step = () => {
+    left = Math.max(0, end - Date.now());
+    draw();
+    if (left > 0) return;
+    stop(); beep(); sets++;
+    dial.classList.add('over'); go.textContent = 'Start next rest';
+    say.textContent = `Rest over. Lift! Sets rested: ${sets}`;
+  };
+  go.addEventListener('click', () => {
+    if (tick) { left = Math.max(0, end - Date.now()); stop(); go.textContent = 'Carry on'; return; }
+    try { audio ??= new AudioContext(); audio.resume(); } catch { audio = null; }
+    if (left <= 0) left = total;
+    dial.classList.remove('over');
+    end = Date.now() + left; tick = window.setInterval(step, 100); go.textContent = 'Pause';
+    say.textContent = `Sets rested: ${sets}`;
+    awake(); draw();
+  });
+  const rewind = () => { stop(); left = total; dial.classList.remove('over'); go.textContent = 'Start rest'; draw(); };
+  document.getElementById('t-reset')!.addEventListener('click', () => { sets = 0; rewind(); say.textContent = 'Sets rested: 0'; });
+  picks.forEach((b) => b.addEventListener('click', () => { picks.forEach((p) => p.setAttribute('aria-pressed', String(p === b))); total = Number(b.dataset.s) * 1000; rewind(); }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && tick) { step(); if (tick) awake(); } });
+  draw(); share(null);
+</script>

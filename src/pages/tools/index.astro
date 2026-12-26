@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import Bmi from '../../components/tools/Bmi.astro';
+import { groups, toolBySlug, tools } from '../../data/tools';
+---
+<Base title="Free gym calculators: BMI, calories, protein | Sandhu Fitness"
+  description="Ten free fitness tools in kg and cm: BMI for Indian adults, calories, a home-food protein counter, body fat, water, one-rep max, rest timer and more."
+  crumbs={[['Calculators', '/tools/']]}>
+  <section class="top" data-tone="gold">
+    <div class="say"><h1>Do the maths before the set</h1><p class="lead">{tools.length} free tools, all in kilos and centimetres. Start with your BMI, then pick what you need.</p></div>
+    <div class="tool" data-tone="chalk"><h2><a href="/tools/bmi-calculator/">Your BMI</a></h2><Bmi /></div>
+  </section>
+  {groups.map((g) => (
+    <section class="group" data-tone="chalk">
+      <h2>{g.heading}</h2>
+      <ul>{g.slugs.map(toolBySlug).map((t) => (
+        <li><a href={`/tools/${t.slug}/`}><i data-tone={t.tone} aria-hidden="true"></i><b class="display">{t.name}</b><span>{t.short}</span></a></li>
+      ))}</ul>
+    </section>
+  ))}
+  <p class="fine" data-tone="rubber">These tools give estimates for healthy adults. They are not medical advice. Your numbers are remembered on this phone only. <button type="button" id="forget">Forget my numbers</button></p>
+</Base>
+<style>
+  .top { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; padding: 8rem var(--gutter) clamp(3rem, 6vw, 5rem); }
+  .say { display: grid; gap: 1.4rem; }
+  h1 { font-size: clamp(2.7rem, 6.8vw, 7rem); font-weight: 900; font-stretch: 112%; line-height: 0.92; }
+  .tool { padding: clamp(1.2rem, 2.6vw, 2.4rem); }
+  .tool h2 { font-size: 1.8rem; margin-bottom: 1.2rem; }
+  .tool h2 a { text-decoration: none; }
+  .tool :global(.two) { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .tool :global(#b-out) { font-size: clamp(3rem, 5vw, 4.6rem); font-weight: 900; }
+  .tool :global(#b-say) { min-height: 4.6em; }
+  .group { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(1.2rem, 5vw, 5rem); padding: clamp(2.5rem, 5vw, 4.5rem) var(--gutter); }
+  .group + .group { border-top: 6px solid #15130f; }
+  .group h2 { font-size: clamp(1.9rem, 3.8vw, 3.5rem); }
+  li + li { border-top: 2px solid var(--line); }
+  li a { display: grid; grid-template-columns: 3.6rem 1fr; gap: 0.3rem 1.2rem; align-items: center; padding: 1.2rem 0; text-decoration: none; }
+  li:first-child a { padding-top: 0; }
+  li i { grid-row: span 2; width: 3.6rem; aspect-ratio: 1; border-radius: 50%; border: 2px solid #15130f; background: radial-gradient(circle, #15130f 0 11%, transparent 12%), radial-gradient(circle, transparent 0 47%, #15130f 48% 51%, transparent 52%), var(--bg); transition: rotate 0.6s var(--press), scale 0.3s var(--press); }
+  li a:hover i { scale: 1.14; }
+  li b { font-size: clamp(1.35rem, 2.2vw, 2.1rem); }
+  li a:hover b { text-decoration: underline; text-decoration-thickness: 0.08em; }
+  .fine { max-width: none; padding: 1.6rem var(--gutter); }
+  .fine button { padding: 0.5rem 0; border: 0; background: none; color: var(--gold); font-weight: 650; text-decoration: underline; cursor: pointer; }
+  @media (max-width: 900px) { .top, .group { grid-template-columns: 1fr; } .top { padding-top: 6.5rem; } }
+</style>
+<script>
+  document.getElementById('forget')!.addEventListener('click', (e) => {
+    try { localStorage.removeItem('sfc-me'); localStorage.removeItem('sfc-food'); } catch { /* nothing was saved */ }
+    (e.target as HTMLElement).textContent = 'Done. Your numbers are cleared.';
+  });
+</script>

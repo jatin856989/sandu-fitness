@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Planner from '../../components/Planner.astro';
+import { programs, type Program } from '../../data/programs';
+export const getStaticPaths = () => programs.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: programs[(i + 1) % programs.length] } }));
+interface Props { p: Program; next: Program }
+const { p, next } = Astro.props;
+const path = `/programs/${p.slug}/`;
+const abs = (x: string) => new URL(x, Astro.site).href;
+---
+<Base title={`${p.title} | Sandhu`} description={p.description} tone={p.tone}
+  crumbs={[['Programs', '/programs/'], [p.name, path]]}
+  schema={[{ '@type': 'Service', '@id': abs(`${path}#service`), name: p.name, description: p.description, serviceType: p.name, url: abs(path), provider: { '@id': abs('/#gym') }, areaServed: { '@type': 'City', name: 'Shahabad Markanda' } }]}>
+  <section class="top" data-tone={p.tone}>
+    <div class="say">
+      <h1>{p.title}</h1>
+      <p class="lead">{p.lead}</p>
+      <div class="actions"><a class="btn" href="#plan">Plan your first visit</a></div>
+    </div>
+    <div class="plate print">
+      <Image src={p.image} alt={p.alt} widths={[480, 900, 1400]} sizes="(max-width: 900px) 92vw, 48vw" loading="eager" fetchpriority="high" />
+      <span aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <section class="band" data-tone="chalk">
+    <div class="wrap pair">
+      <h2>This is for you if</h2>
+      <ul class="fit">{p.fit.map((f) => <li>{f}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="band" data-tone={p.tone === 'chalk' ? 'gold' : p.tone}>
+    <div class="wrap">
+      <h2>{p.slug === 'personal-training' ? 'Inside one session' : 'A week on the bar'}</h2>
+      <p class="lead note">{p.weekNote}</p>
+      <dl class="week">
+        {p.week.map((d) => <div><dt>{d.day}</dt><dd><strong class="display">{d.work}</strong><span>{d.detail}</span></dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="band" data-tone="chalk">
+    <div class="wrap">
+      <h2>How you will know it is working</h2>
+      <ol class="signs">{p.signs.map((s) => <li><b class="display">{s.when}</b><p>{s.what}</p></li>)}</ol>
+      <p class="fine">Typical results for someone who trains and eats consistently. Yours will vary.</p>
+      <div class="advice">{p.advice.map((a) => <article><h3>{a.heading}</h3><p>{a.body}</p></article>)}</div>
+    </div>
+  </section>
+
+  <section class="band" data-tone="rubber">
+    <div class="wrap pair">
+      <h2>Straight answers</h2>
+      <div class="faq">{p.faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+    </div>
+  </section>
+
+  <section class="band" data-tone={next.tone === 'gold' ? 'chalk' : 'gold'} id="plan">
+    <div class="wrap pair"><div><h2>Plan your first visit</h2><p class="lead note">Your message writes itself. Send it and the gym will reply with a time.</p></div><Planner pick={p.slug} /></div>
+  </section>
+
+  <a class="next" data-tone={next.tone} href={`/programs/${next.slug}/`}><span>Next program</span><b class="display">{next.name}</b></a>
+</Base>
+<style>
+  .top { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 3rem; min-height: min(100svh, 60rem); padding: 7.5rem 0 3.5rem var(--gutter); overflow: hidden; }
+  .say { display: grid; gap: 1.6rem; }
+  h1 { font-size: clamp(2.5rem, 5.6vw, 5.6rem); font-weight: 900; line-height: 0.95; }
+  /* The photo sits inside a plate: rim, dish and centre hole. */
+  .plate { position: relative; justify-self: end; width: min(50vw, 52rem); aspect-ratio: 1; border-radius: 50%; margin-right: -7vw; border: clamp(1.1rem, 2.6vw, 2.6rem) solid var(--ink); }
+  .plate span { position: absolute; inset: 0; margin: auto; width: 10%; aspect-ratio: 1; height: auto; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 clamp(0.6rem, 1.3vw, 1.2rem) var(--ink); }
+  [data-tone='chalk'] .plate, [data-tone='gold'] .plate { border-color: #15130f; }
+  .plate img { filter: grayscale(1) brightness(1.7) contrast(1.05); }
+  .pair { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .note { margin-top: 1rem; }
+  .fit li { padding: 1.3rem 0; border-top: 2px solid var(--line); font-size: clamp(1.25rem, 1.9vw, 1.6rem); line-height: 1.3; font-weight: 550; }
+  .fit li:first-child { border: 0; padding-top: 0; }
+  .week { margin-top: 2.5rem; }
+  .week > div { display: grid; grid-template-columns: 11rem 1fr; align-items: baseline; gap: 1rem; padding: 1.2rem 0; border-top: 2px solid var(--line); }
+  dt { font-weight: 650; font-size: 1.2rem; }
+  dd { display: grid; grid-template-columns: 1.3fr 1fr; align-items: baseline; gap: 0.3rem 2rem; }
+  dd strong { font-size: clamp(1.4rem, 2.8vw, 2.5rem); font-stretch: 112%; }
+  .signs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 3rem 0 1.5rem; }
+  .signs b { display: block; font-size: clamp(1.9rem, 3.4vw, 3.1rem); margin-bottom: 0.7rem; }
+  .fine { font-size: 1rem; }
+  .advice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 2.5rem; margin-top: clamp(3rem, 6vw, 5rem); padding-top: 2.5rem; border-top: 6px solid var(--ink); }
+  .advice h3 { margin-bottom: 0.6rem; }
+  .next { display: grid; gap: 0.6rem; padding: clamp(2.5rem, 5vw, 4.5rem) var(--gutter); text-decoration: none; }
+  .next span { font-weight: 650; }
+  .next b { font-size: clamp(2.4rem, 8.4vw, 8.5rem); font-weight: 900; line-height: 0.9; transition: font-stretch 0.5s var(--press); }
+  .next:hover b { font-stretch: 125%; }
+  @media (max-width: 900px) {
+    .top { grid-template-columns: 1fr; padding: 6.5rem var(--gutter) 0; gap: 2.2rem; }
+    .plate { width: 104vw; margin: 0 -18vw -22vw 0; justify-self: end; }
+    .pair, .signs { grid-template-columns: 1fr; }
+    .week > div { grid-template-columns: 1fr; gap: 0.2rem; }
+    dd { grid-template-columns: 1fr; }
+  }
+</style>

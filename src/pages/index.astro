@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Stage from '../components/Stage.astro';
+import PlateCalc from '../components/PlateCalc.astro';
+import Planner from '../components/Planner.astro';
+import { tools, toolBySlug } from '../data/tools';
+import grip from '../assets/grip.jpg';
+import { site, address } from '../data/site';
+const weeks = [
+  ['Week 1', 'Learn the moves', 'Squat, hinge, push, pull, carry, brace. Light weights. You will be sore for a day or two.'],
+  ['Week 2', 'Find your numbers', 'You note a starting weight for each lift. From here on, you are only racing that page.'],
+  ['Week 3', 'Add the small plates', 'One or two kilos more on each lift. Your form holds, so the weight can move.'],
+  ['Week 4', 'Pick your plate', 'Strength, weight gain or fat loss. Now you know enough to choose.'],
+];
+const faq = [
+  ['Where is Sandhu Fitness Center?', `${address}. Search “Sandhu fitness center” on Google Maps, or use the plus code ${site.plusCode}.`],
+  ['What are the gym timings?', `The gym is listed as open ${site.hours.display}. Timings can change on Sundays and festivals, so call ${site.phoneDisplay} before you come.`],
+  ['How much are the fees?', 'Fees depend on how long you join for and whether you want personal training. Send a WhatsApp message and the gym will tell you the current rate.'],
+  ['I have never been to a gym. Can I join?', 'Yes. Start with the first-timers plan. It takes four weeks and teaches six movements with light weights.'],
+  ['Is a personal trainer available?', 'Yes. You can train one to one for all your sessions, or for two or three a week, and do the rest alone.'],
+];
+---
+<Base
+  title="Sandhu Fitness Center | Gym in Shahabad Markanda"
+  description="Gym on New Anaj Mandi Road, Majri Mohalla, Shahabad Markanda. Strength training, weight gain and personal training. Open 5 AM to 8:30 PM. Call 082228 00555."
+>
+  <Stage />
+
+  <section class="weeks band" data-tone="chalk">
+    <div class="wrap">
+      <h2 lang="hi-Latn">Pehle chaar hafte</h2>
+      <p class="lead">Your first month has one job: turn up, learn, and leave wanting to come back.</p>
+      <ol>
+        {weeks.map(([when, what, detail], i) => (
+          <li style={`--n:${i + 1}`}>
+            <span class="stack" aria-hidden="true">{Array.from({ length: i + 1 }, (_, k) => <i data-tone={['chalk', 'green', 'gold', 'red'][k]}></i>)}</span>
+            <p class="when">{when}</p><h3>{what}</h3><p>{detail}</p>
+          </li>
+        ))}
+      </ol>
+      <a class="btn" href="/programs/beginners/">See the full beginner plan</a>
+    </div>
+  </section>
+
+  <section class="rated" data-tone="red">
+    <div class="print"><Image src={grip} alt="Hand gripping a loaded barbell on the gym floor" widths={[640, 1100, 1800]} sizes="(max-width: 860px) 100vw, 50vw" /></div>
+    <div class="scores">
+      <h2>Shahabad has already weighed us.</h2>
+      <a href={site.links.google}><b class="display">{site.ratings.google.score}</b><span>out of 5 on Google, from {site.ratings.google.count} ratings</span></a>
+      <a href={site.links.justdial}><b class="display">{site.ratings.justdial.score}</b><span>out of 5 on Justdial, from {site.ratings.justdial.count} ratings</span></a>
+      <p>Scores as listed in {site.ratings.asOf}. Follow either one to read what members wrote.</p>
+    </div>
+  </section>
+
+  <section class="mathsband band" data-tone="gold">
+    <div class="wrap split">
+      <div>
+        <h2>Which plates make 60?</h2>
+        <p class="lead">Standing at the rack is a bad time for maths. Set your weight and load what you see.</p>
+        <ul class="more">
+          {['bmi-calculator', 'calorie-calculator', 'protein-counter', 'rest-timer'].map(toolBySlug).map((t) => <li><a href={`/tools/${t.slug}/`}>{t.name}</a></li>)}
+          <li><a href="/tools/">All {tools.length} calculators</a></li>
+        </ul>
+      </div>
+      <PlateCalc />
+    </div>
+  </section>
+
+  <section class="band" data-tone="chalk" id="plan">
+    <div class="wrap split plan">
+      <div>
+        <h2>Plan your first visit</h2>
+        <p class="lead">Three taps and your message is written. It goes straight to the gym on WhatsApp.</p>
+        <address>{site.street}<br />{site.locality}, {site.region} {site.postcode}<br />{site.hours.display}</address>
+        <p><a href="/visit/">See the map and how to reach us</a></p>
+      </div>
+      <Planner />
+    </div>
+  </section>
+
+  <section class="band asks" data-tone="blue">
+    <div class="wrap split">
+      <h2>Before you ask</h2>
+      <div class="faq">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .split > div:first-child { display: grid; gap: 1.3rem; }
+  address { font-style: normal; }
+
+  .more { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .more li { padding: 0; border: 0; }
+  .more a { display: grid; place-items: center; min-height: 2.9rem; padding: 0.3rem 1rem; border: 2px solid var(--ink); font-weight: 650; text-decoration: none; }
+  .more a:hover { background: var(--ink); color: var(--on); }
+  .weeks .lead { margin-top: 1rem; }
+  ol { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; margin: clamp(2.5rem, 5vw, 4rem) 0 3rem; }
+  ol li { padding: 1.4rem 1.6rem 0 0; border-top: 6px solid #15130f; position: relative; }
+  li h3 { margin: 0.2rem 0 0.6rem; }
+  .when { font-weight: 650; }
+  .stack { position: absolute; bottom: 100%; left: 0; width: calc(100% - 1.6rem); display: flex; flex-direction: column-reverse; align-items: center; }
+  ol { padding-top: 8.5rem; align-items: start; }
+  .stack { bottom: calc(100% + 6px); }
+  .stack i { height: 1.9rem; border: 2px solid #15130f; margin-bottom: -2px; border-radius: 4px; }
+  .stack i:nth-child(1) { width: 52%; } .stack i:nth-child(2) { width: 68%; } .stack i:nth-child(3) { width: 84%; } .stack i:nth-child(4) { width: 100%; }
+
+  .rated { display: grid; grid-template-columns: 1fr 1fr; }
+  .rated .print { min-height: 34rem; position: relative; }
+  .rated img { position: absolute; inset: 0; }
+  .scores { display: grid; align-content: center; gap: 1.4rem; padding: var(--band) var(--gutter); }
+  .scores a { display: flex; flex-wrap: wrap; align-items: end; gap: 0.4rem 1.2rem; padding-top: 1.2rem; border-top: 2px solid var(--line); text-decoration: none; }
+  .scores a:hover span { text-decoration: underline; }
+  .scores b { font-size: clamp(5rem, 11vw, 10rem); font-weight: 900; font-stretch: 125%; line-height: 0.8; }
+  .scores span { max-width: 13ch; line-height: 1.2; font-weight: 600; }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .stack i { animation: drop linear both; animation-timeline: view(); animation-range: entry 100% cover 38%; }
+      .stack i:nth-child(2) { animation-range: entry 100% cover 42%; }
+      .stack i:nth-child(3) { animation-range: entry 100% cover 46%; }
+      .stack i:nth-child(4) { animation-range: entry 100% cover 50%; }
+      @keyframes drop { from { translate: 0 -3.5rem; } }
+    }
+  }
+  @media (max-width: 980px) {
+    .split { grid-template-columns: 1fr; }
+    .rated { grid-template-columns: 1fr; }
+    .rated .print { min-height: 60vw; }
+    ol { grid-template-columns: 1fr; padding-top: 0; gap: 2rem; }
+    ol li { padding-right: 0; border: 0; border-left: 6px solid #15130f; padding: 0 0 0 1.2rem; }
+    .stack { display: none; }
+  }
+</style>

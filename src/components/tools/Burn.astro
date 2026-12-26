@@ -1,0 +1,31 @@
+---
+import Num from './Num.astro';
+const acts: [string, number][] = [
+  ['Lifting, normal pace', 3.5], ['Lifting, hard', 6], ['Brisk walking', 4.3], ['Running, 8 km/h', 8.3], ['Cycling, moderate', 8],
+  ['Skipping rope', 11.8], ['Cricket', 4.8], ['Hockey', 7.8], ['Football', 7], ['Hard farm work', 7.8],
+];
+---
+<form id="burn">
+  <div class="two">
+    <div class="field"><label for="c-act">Activity</label><select id="c-act">{acts.map(([n, m]) => <option value={`${m}|${n}`}>{n}</option>)}</select></div>
+    <Num id="c-kg" label="Weight, kg" min={30} max={250} step={0.1} value={65} keep="kg" />
+  </div>
+  <div class="field range"><label for="c-min">Time: <span id="c-t"></span></label><input id="c-min" type="range" min="10" max="180" step="5" value="60" /></div>
+  <div aria-live="polite"><p class="figure display"><span id="c-out"></span></p><p id="c-say"></p></div>
+</form>
+<style>
+  .range { margin-top: 1.4rem; }
+  input[type='range'] { width: 100%; height: 2.75rem; accent-color: var(--gold); cursor: pointer; }
+</style>
+<script>
+  import { num, put, run, share } from '../../scripts/tool';
+  run('burn', () => {
+    const [met, name] = (document.getElementById('c-act') as HTMLSelectElement).value.split('|');
+    const min = num('c-min'), kcal = Math.round((Number(met) * num('c-kg') * min) / 60 / 5) * 5;
+    put('c-t', `${min} minutes`);
+    if (Number.isNaN(kcal)) { put('c-out', '–'); put('c-say', 'Enter your weight in kg.'); return share(null); }
+    const r = Math.round((kcal / 100) * 2) / 2;
+    put('c-out', kcal.toLocaleString('en-IN')); put('c-say', `calories, or about ${r} ${r === 1 ? 'roti' : 'rotis'}.`);
+    share(`I burned about ${kcal} calories: ${name.toLowerCase()} for ${min} minutes.`);
+  });
+</script>
